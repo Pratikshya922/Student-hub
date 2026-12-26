@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - Student Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="notes.html">Notes</a>
+    <a href="assignments.html">Assignments</a>
+    <a href="notices.html">Notices</a>
+    <a href="events.html">Events</a>
+    <a href="profile.html">Profile</a>
+    <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="container">
+    <h1>My Profile</h1>
+
+    <div class="card">
+        <form id="profileForm">
+            <label>Name</label>
+            <input type="text" id="name" required>
+
+            <label>Email</label>
+            <input type="email" id="email" disabled>
+
+            <label>Phone</label>
+            <input type="text" id="phone">
+
+            <label>Course</label>
+            <input type="text" id="course" disabled>
+
+            <label>Semester</label>
+            <input type="number" id="semester" min="1" max="8">
+
+            <label>New Password (optional)</label>
+            <input type="password" id="password"
+                   placeholder="Leave blank to keep current password">
+
+            <button type="submit">Update Profile</button>
+        </form>
+    </div>
+</main>
+
+<script src="script.js"></script>
+
+<script>
+async function loadProfile() {
+    const result = await api('GET', 'profile.php');
+
+    if (!result.ok) {
+        alert(result.data.error || 'Profile load failed');
+        return;
+    }
+
+    const p = result.data;
+
+    document.getElementById('name').value = p.name || '';
+    document.getElementById('email').value = p.email || '';
+    document.getElementById('phone').value = p.phone || '';
+    document.getElementById('course').value = p.course || '';
+    document.getElementById('semester').value = p.semester || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        semester: document.getElementById('semester').value
+    };
+
+    const password = document.getElementById('password').value;
+
+    if (password) {
+        data.password = password;
+    }
+
+    const result = await api('PUT', 'profile.php', data);
+
+    if (result.ok) {
+        alert('Profile updated successfully!');
+        document.getElementById('password').value = '';
+        loadProfile();
+    } else {
+        alert(result.data.error || 'Profile update failed');
+    }
+});
+
+checkLogin(false).then(loadProfile);
+</script>
+
+</body>
+</html>

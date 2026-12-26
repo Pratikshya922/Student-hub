@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Feedback - Student Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="notes.html">Notes</a>
+    <a href="assignments.html">Assignments</a>
+    <a href="notices.html">Notices</a>
+    <a href="events.html">Events</a>
+    <a href="profile.html">Profile</a>
+    <a href="feedback.html">Feedback</a>
+    <a href="#" onclick="logout()">Logout</a>
+</nav>
+
+<main class="container">
+    <h1>Send Feedback</h1>
+
+    <div class="card">
+        <form id="feedbackForm">
+            <label>Your Message</label>
+            <textarea id="message" rows="6"
+                placeholder="Write your feedback here..."
+                required></textarea>
+
+            <button type="submit">Submit Feedback</button>
+        </form>
+    </div>
+</main>
+
+<script src="script.js"></script>
+
+<script>
+document.getElementById('feedbackForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const message = document.getElementById('message').value.trim();
+
+    if (!message) {
+        alert('Please enter your feedback.');
+        return;
+    }
+
+    const result = await api('POST', 'feedback.php', {message});
+
+    if (result.ok) {
+        alert('Feedback submitted successfully!');
+        document.getElementById('message').value = '';
+    } else {
+        alert(result.data.error || 'Feedback submission failed');
+    }
+});
+
+checkLogin(false);
+</script>
+
+</body>
+</html>

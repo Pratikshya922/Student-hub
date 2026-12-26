@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Panel - Student Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="notes.html">Notes</a>
+    <a href="assignments.html">Assignments</a>
+    <a href="notices.html">Notices</a>
+    <a href="events.html">Events</a>
+    <a href="admin.html">Admin</a>
+    <a href="#" onclick="logout(); return false;">Logout</a>
+    <span id="username"></span>
+</div>
+
+<div class="container">
+
+    <h2>Admin Panel</h2>
+
+    <p>Manage Courses, Subjects, Notes, Assignments, Notices and Events.</p>
+
+    <!-- ADD COURSE -->
+    <div class="box">
+        <h3>Add Course</h3>
+
+        <input id="course_name"
+               placeholder="Course name (e.g. BCA)">
+
+        <button onclick="addCourse()">Add Course</button>
+    </div>
+
+    <!-- ADD SUBJECT -->
+    <div class="box">
+        <h3>Add Subject</h3>
+
+        <select id="subject_course">
+            <option value="">Select Course</option>
+        </select>
+
+        <input id="subject_name"
+               placeholder="Subject name">
+
+        <input id="subject_sem"
+               type="number"
+               min="1"
+               max="12"
+               placeholder="Semester">
+
+        <button onclick="addSubject()">Add Subject</button>
+    </div>
+
+    <!-- UPLOAD NOTES PDF -->
+    <div class="box">
+        <h3>Upload Study Notes (PDF)</h3>
+
+        <form id="notesForm" enctype="multipart/form-data">
+
+            <label>Select Subject</label>
+
+            <select id="note_subject"
+                    class="subjects"
+                    name="subject_id"
+                    required>
+
+                <option value="">Select Subject</option>
+
+            </select>
+
+            <label>Notes Title</label>
+
+            <input type="text"
+                   name="title"
+                   placeholder="Enter Notes Title"
+                   required>
+
+            <label>Description</label>
+
+            <textarea name="description"
+                      placeholder="Enter Notes Description"></textarea>
+
+            <label>Select PDF File</label>
+
+            <input type="file"
+                   name="note_file"
+                   accept=".pdf,application/pdf"
+                   required>
+
+            <button type="submit">Upload Notes</button>
+
+        </form>
+
+        <p id="uploadMessage"></p>
+    </div>
+
+    <!-- ADD NOTICE -->
+    <div class="box">
+        <h3>Add Notice</h3>
+
+        <input id="notice_title" placeholder="Title">
+
+        <textarea id="notice_body"
+                  placeholder="Notice"></textarea>
+
+        <button onclick="addNotice()">Post Notice</button>
+    </div>
+
+    <!-- ADD ASSIGNMENT -->
+    <div class="box">
+        <h3>Add Assignment</h3>
+
+        <select id="as_subject" class="subjects">
+            <option value="">Select Subject</option>
+        </select>
+
+        <input id="as_title" placeholder="Title">
+
+        <textarea id="as_desc"
+                  placeholder="Details"></textarea>
+
+        <input id="as_due" type="date">
+
+        <button onclick="addAssignment()">Add Assignment</button>
+    </div>
+
+    <!-- ADD EVENT -->
+    <div class="box">
+        <h3>Add Event</h3>
+
+        <input id="ev_title" placeholder="Title">
+
+        <textarea id="ev_desc"
+                  placeholder="Description"></textarea>
+
+        <input id="ev_date" type="date">
+
+        <input id="ev_place" placeholder="Location">
+
+        <button onclick="addEvent()">Add Event</button>
+    </div>
+
+    <hr>
+
+    <!-- EDIT RECORDS -->
+    <div class="box">
+
+        <h3>Edit Existing Records</h3>
+
+        <label>Select Type</label>
+
+        <select id="edit_type" onchange="loadEditRecords()">
+            <option value="">Select Type</option>
+            <option value="notes.php">Notes</option>
+            <option value="assignments.php">Assignments</option>
+            <option value="notices.php">Notices</option>
+            <option value="events.php">Events</option>
+        </select>
+
+        <label>Select Record</label>
+
+        <select id="edit_record" onchange="showEditForm()">
+            <option value="">Select Record</option>
+        </select>
+
+        <div id="edit_fields"></div>
+
+        <button type="button" onclick="updateRecord()">
+            Update Record
+        </button>
+
+    </div>
+
+</div>
+
+<!-- EXISTING JAVASCRIPT -->
+<script src="script.js"></script>
+
+<script>
+
+// GET INPUT VALUE
+function val(id) {
+    return document.getElementById(id).value.trim();
+}
+
+// COMMON API FUNCTION
+async function send(file, data) {
+
+    var r = await api('POST', file, data);
+
+    if (r.ok) {
+        alert('Added successfully!');
+        location.reload();
+    } else {
+        alert(r.data.error || 'Something went wrong!');
+    }
+}
+
+// ADD COURSE
+function addCourse() {
+
+    send('courses.php', {
+        name: val('course_name')
+    });
+
+}
+
+// ADD SUBJECT
+function addSubject() {
+
+    send('subjects.php', {
+        course_id: val('subject_course'),
+        name: val('subject_name'),
+        semester: val('subject_sem')
+    });
+
+}
+
+// ADD NOTICE
+function addNotice() {
+
+    send('notices.php', {
+        title: val('notice_title'),
+        body: val('notice_body')
+    });
+
+}
+
+// ADD ASSIGNMENT
+function addAssignment() {
+
+    send('assignments.php', {
+        subject_id: val('as_subject'),
+        title: val('as_title'),
+        description: val('as_desc'),
+        due_date: val('as_due')
+    });
+
+}
+
+// ADD EVENT
+function addEvent() {
+
+    send('events.php', {
+        title: val('ev_title'),
+        description: val('ev_desc'),
+        event_date: val('ev_date'),
+        location: val('ev_place')
+    });
+
+}
+
+// PDF UPLOAD
+document.getElementById('notesForm')
+.addEventListener('submit', async function(e) {
+
+    e.preventDefault();
+
+    const form = this;
+    const message = document.getElementById('uploadMessage');
+    const button = form.querySelector('button[type="submit"]');
+
+    const data = new FormData(form);
+
+    button.disabled = true;
+    button.textContent = 'Uploading...';
+
+    message.textContent = '';
+
+    try {
+
+        const response = await fetch('upload_notes.php', {
+            method: 'POST',
+            body: data
+        });
+
+        const raw = await response.text();
+
+console.log("Server response:", raw);
+
+let result;
+
+try {
+    result = JSON.parse(raw);
+} catch (error) {
+    alert("PHP Error:\n" + raw);
+    return;
+}
+
+        if (!response.ok) {
+            throw new Error(result.error || 'Upload failed');
+        }
+
+        message.textContent = result.message || 'Notes uploaded successfully!';
+
+        alert('Notes uploaded successfully!');
+
+        form.reset();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        alert(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Upload Notes';
+
+    }
+
+});
+
+// LOAD COURSES AND SUBJECTS
+async function load() {
+
+    if (!await checkLogin(true)) return;
+
+    var c = await api('GET', 'courses.php');
+
+    if (c.ok && Array.isArray(c.data)) {
+
+        var courseHtml = '<option value="">Select Course</option>';
+
+        c.data.forEach(function(item) {
+
+            courseHtml += '<option value="' + item.id + '">' +
+                esc(item.name) + '</option>';
+
+        });
+
+        document.getElementById('subject_course').innerHTML = courseHtml;
+
+    }
+
+    var s = await api('GET', 'subjects.php');
+
+    if (s.ok && Array.isArray(s.data)) {
+
+        var subjectHtml = '<option value="">Select Subject</option>';
+
+        s.data.forEach(function(item) {
+
+            subjectHtml += '<option value="' + item.id + '">' +
+                esc(item.name) + ' (Sem ' + item.semester + ')' +
+                '</option>';
+
+        });
+
+        document.querySelectorAll('.subjects').forEach(function(box) {
+
+            box.innerHTML = subjectHtml;
+
+        });
+
+    }
+
+}
+
+// EDIT RECORDS
+var editData = [];
+var editFile = '';
+
+async function loadEditRecords() {
+
+    editFile = val('edit_type');
+
+    document.getElementById('edit_fields').innerHTML = '';
+
+    document.getElementById('edit_record').innerHTML =
+        '<option value="">Select Record</option>';
+
+    if (!editFile) return;
+
+    var r = await api('GET', editFile);
+
+    if (!r.ok || !Array.isArray(r.data)) {
+
+        alert(r.data.error || 'Unable to load records');
+        return;
+
+    }
+
+    editData = r.data;
+
+    var html = '<option value="">Select Record</option>';
+
+    editData.forEach(function(item) {
+
+        html += '<option value="' + item.id + '">' +
+            esc(item.title || 'Record ' + item.id) +
+            '</option>';
+
+    });
+
+    document.getElementById('edit_record').innerHTML = html;
+
+}
+
+// SHOW EDIT FORM
+function showEditForm() {
+
+    var id = val('edit_record');
+
+    var item = editData.find(function(x) {
+
+        return String(x.id) === id;
+
+    });
+
+    if (!item) {
+
+        document.getElementById('edit_fields').innerHTML = '';
+        return;
+
+    }
+
+    var fields = {
+
+        'notes.php': ['title', 'description', 'file_path'],
+
+        'assignments.php': ['title', 'description', 'due_date'],
+
+        'notices.php': ['title', 'body'],
+
+        'events.php': ['title', 'description', 'event_date', 'location']
+
+    };
+
+    var html = '';
+
+    fields[editFile].forEach(function(field) {
+
+        var value = item[field] || '';
+
+        html += '<label>' + field.replace('_', ' ') + '</label>';
+
+        if (field === 'description' || field === 'body') {
+
+            html += '<textarea id="edit_' + field + '">' +
+                esc(value) + '</textarea>';
+
+        } else {
+
+            var type = (field === 'due_date' || field === 'event_date')
+                ? 'date' : 'text';
+
+            html += '<input type="' + type +
+                '" id="edit_' + field +
+                '" value="' + esc(value) + '">';
+
+        }
+
+    });
+
+    document.getElementById('edit_fields').innerHTML = html;
+
+}
+
+// UPDATE RECORD
+async function updateRecord() {
+
+    var id = val('edit_record');
+
+    if (!id) {
+
+        alert('Please select a record');
+        return;
+
+    }
+
+    var fields = {
+
+        'notes.php': ['title', 'description', 'file_path'],
+
+        'assignments.php': ['title', 'description', 'due_date'],
+
+        'notices.php': ['title', 'body'],
+
+        'events.php': ['title', 'description', 'event_date', 'location']
+
+    };
+
+    var data = {};
+
+    fields[editFile].forEach(function(field) {
+
+        var element = document.getElementById('edit_' + field);
+
+        data[field] = element.value;
+
+    });
+
+    var r = await api('PUT', editFile + '?id=' + id, data);
+
+    if (r.ok) {
+
+        alert('Updated successfully!');
+        await loadEditRecords();
+
+    } else {
+
+        alert(r.data.error || 'Update failed');
+
+    }
+
+}
+
+// START
+load();
+
+</script>
+
+</body>
+</html>

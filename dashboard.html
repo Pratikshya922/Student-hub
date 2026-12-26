@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Student Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <a href="dashboard.html">Dashboard</a>
+  <a href="notes.html">Notes</a>
+  <a href="assignments.html">Assignments</a>
+  <a href="notices.html">Notices</a>
+  <a href="events.html">Events</a>
+  <a href="admin.html" id="adminlink" style="display:none">Admin</a>
+  <a href="#" onclick="logout()">Logout</a>
+  <span id="username"></span>
+</div>
+
+<div class="container">
+  <h2>Dashboard</h2>
+
+  <div class="box" id="counts">Loading...</div>
+
+  <h3>Latest Notices</h3>
+  <div id="notices">Loading...</div>
+
+  <h3>Upcoming Assignments</h3>
+  <div id="assignments">Loading...</div>
+
+  <h3>Upcoming Events</h3>
+  <div id="events">Loading...</div>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+async function load() {
+  if (!await checkLogin(false)) return;
+
+  const r = await api('GET', 'dashboard.php');
+
+  if (!r.ok || !r.data || r.data.error) {
+    document.getElementById('counts').innerHTML =
+      '<p>Dashboard data load garna sakiyena.</p>';
+    return;
+  }
+
+  const d = r.data;
+
+  document.getElementById('counts').innerHTML =
+    'Notes: ' + d.counts.notes +
+    ' | Assignments: ' + d.counts.assignments +
+    ' | Notices: ' + d.counts.notices +
+    ' | Events: ' + d.counts.events;
+
+  let n = '';
+  for (const item of d.latest_notices) {
+    n += '<div class="box"><h3>' + esc(item.title) +
+         '</h3><p>' + esc(item.body || '') + '</p></div>';
+  }
+  document.getElementById('notices').innerHTML =
+    n || '<p>No notices.</p>';
+
+  let a = '';
+  for (const item of d.upcoming_assignments) {
+    a += '<div class="box"><h3>' + esc(item.title) +
+         '</h3><p>' + esc(item.description || '') +
+         '</p><p>Due Date: ' + esc(item.due_date) +
+         '</p></div>';
+  }
+  document.getElementById('assignments').innerHTML =
+    a || '<p>No upcoming assignments.</p>';
+
+  let e = '';
+  for (const item of d.upcoming_events) {
+    e += '<div class="box"><h3>' + esc(item.title) +
+         '</h3><p>Date: ' + esc(item.event_date) +
+         '</p><p>Location: ' + esc(item.location || '') +
+         '</p></div>';
+  }
+  document.getElementById('events').innerHTML =
+    e || '<p>No upcoming events.</p>';
+}
+
+load();
+</script>
+
+</body>
+</html>
